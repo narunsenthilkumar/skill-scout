@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import heroImg from "@/assets/hero-dashboard.jpg";
+import heroBg from "@/assets/hero-bg.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,11 +39,18 @@ function Landing() {
       <SiteHeader />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-hero">
-        <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-2 lg:gap-8 lg:py-32">
-          <div className="flex flex-col justify-center">
-            <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur">
+      <section className="relative isolate overflow-hidden">
+        <img
+          src={heroBg}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/85 to-background/10 dark:from-background dark:via-background/80 dark:to-transparent" />
+
+        <div className="relative mx-auto max-w-7xl px-6 py-24 lg:py-36">
+          <div className="max-w-2xl">
+            <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-border/60 bg-card/70 px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-success" /> New: Delivery driver simulations
             </div>
             <h1 className="font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
@@ -59,7 +66,7 @@ function Landing() {
                 </Button>
               </Link>
               <a href="#how">
-                <Button size="lg" variant="outline">See how it works</Button>
+                <Button size="lg" variant="outline" className="bg-background/60 backdrop-blur">See how it works</Button>
               </a>
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
@@ -67,17 +74,6 @@ function Landing() {
               <div className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> 5-min setup</div>
               <div className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Cancel anytime</div>
             </div>
-          </div>
-
-          <div className="relative">
-            <div className="absolute inset-0 -z-10 rounded-3xl bg-gradient-primary opacity-20 blur-3xl" />
-            <img
-              src={heroImg}
-              alt="SkillVerge assessment dashboard preview"
-              width={1280}
-              height={1024}
-              className="rounded-3xl border border-border/60 shadow-elegant"
-            />
           </div>
         </div>
       </section>
