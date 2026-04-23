@@ -6,6 +6,9 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { supabase } from "@/integrations/supabase/client";
+
+type SignupRow = { id: string; name: string; email: string; created_at: string };
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
