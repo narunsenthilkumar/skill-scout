@@ -6,6 +6,9 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { supabase } from "@/integrations/supabase/client";
+
+type SignupRow = { id: string; name: string; email: string; created_at: string };
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -41,6 +44,8 @@ function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState<{ name: string; company: string }>({ name: "Recruiter", company: "Acme Co" });
   const [query, setQuery] = useState("");
+  const [signups, setSignups] = useState<SignupRow[]>([]);
+  const [loadingSignups, setLoadingSignups] = useState(true);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -49,6 +54,21 @@ function Dashboard() {
         try { setUser(JSON.parse(raw)); } catch { /* noop */ }
       }
     }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("users")
+        .select("id, name, email, created_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (cancelled) return;
+      if (!error && data) setSignups(data as SignupRow[]);
+      setLoadingSignups(false);
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const filtered = candidates.filter(
@@ -142,6 +162,43 @@ function Dashboard() {
               </Card>
             ))}
           </div>
+
+          {/* Recent signups (live from Lovable Cloud) */}
+          <Card className="overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border p-5">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Recent signups</h2>
+                <p className="text-sm text-muted-foreground">Live from your Lovable Cloud database</p>
+              </div>
+              <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
+                {signups.length} total
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="px-5 py-3 text-left font-medium">Name</th>
+                    <th className="px-5 py-3 text-left font-medium">Email</th>
+                    <th className="px-5 py-3 text-left font-medium">Joined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingSignups ? (
+                    <tr><td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">Loading…</td></tr>
+                  ) : signups.length === 0 ? (
+                    <tr><td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">No signups yet. Try the form on /auth.</td></tr>
+                  ) : signups.map((u) => (
+                    <tr key={u.id} className="border-t border-border transition-smooth hover:bg-muted/40">
+                      <td className="px-5 py-3 font-medium">{u.name}</td>
+                      <td className="px-5 py-3 text-muted-foreground">{u.email}</td>
+                      <td className="px-5 py-3 text-muted-foreground">{new Date(u.created_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
 
           {/* Candidates table */}
           <Card className="overflow-hidden">
