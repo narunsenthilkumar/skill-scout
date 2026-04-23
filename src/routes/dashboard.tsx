@@ -44,6 +44,8 @@ function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState<{ name: string; company: string }>({ name: "Recruiter", company: "Acme Co" });
   const [query, setQuery] = useState("");
+  const [signups, setSignups] = useState<SignupRow[]>([]);
+  const [loadingSignups, setLoadingSignups] = useState(true);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -52,6 +54,21 @@ function Dashboard() {
         try { setUser(JSON.parse(raw)); } catch { /* noop */ }
       }
     }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from("users")
+        .select("id, name, email, created_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (cancelled) return;
+      if (!error && data) setSignups(data as SignupRow[]);
+      setLoadingSignups(false);
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const filtered = candidates.filter(
