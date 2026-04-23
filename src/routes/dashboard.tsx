@@ -163,6 +163,43 @@ function Dashboard() {
             ))}
           </div>
 
+          {/* Recent signups (live from Lovable Cloud) */}
+          <Card className="overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border p-5">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Recent signups</h2>
+                <p className="text-sm text-muted-foreground">Live from your Lovable Cloud database</p>
+              </div>
+              <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
+                {signups.length} total
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="px-5 py-3 text-left font-medium">Name</th>
+                    <th className="px-5 py-3 text-left font-medium">Email</th>
+                    <th className="px-5 py-3 text-left font-medium">Joined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingSignups ? (
+                    <tr><td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">Loading…</td></tr>
+                  ) : signups.length === 0 ? (
+                    <tr><td colSpan={3} className="px-5 py-8 text-center text-muted-foreground">No signups yet. Try the form on /auth.</td></tr>
+                  ) : signups.map((u) => (
+                    <tr key={u.id} className="border-t border-border transition-smooth hover:bg-muted/40">
+                      <td className="px-5 py-3 font-medium">{u.name}</td>
+                      <td className="px-5 py-3 text-muted-foreground">{u.email}</td>
+                      <td className="px-5 py-3 text-muted-foreground">{new Date(u.created_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
           {/* Candidates table */}
           <Card className="overflow-hidden">
             <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
