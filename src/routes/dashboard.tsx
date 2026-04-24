@@ -8,7 +8,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 
-type SignupRow = { id: string; name: string; email: string; created_at: string };
+type ProfileRow = { id: string; name: string; email: string | null; created_at: string };
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -42,30 +42,45 @@ const candidates: Candidate[] = [
 
 function Dashboard() {
   const navigate = useNavigate();
-  const [user, setUser] = useState<{ name: string; company: string }>({ name: "Recruiter", company: "Acme Co" });
+  const [user, setUser] = useState<{ name: string; company: string }>({ name: "Recruiter", company: "SkillVerge" });
   const [query, setQuery] = useState("");
-  const [signups, setSignups] = useState<SignupRow[]>([]);
+  const [signups, setSignups] = useState<ProfileRow[]>([]);
   const [loadingSignups, setLoadingSignups] = useState(true);
 
+  // Auth gate + load profile
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const raw = localStorage.getItem("sv_user");
-      if (raw) {
-        try { setUser(JSON.parse(raw)); } catch { /* noop */ }
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        navigate({ to: "/auth" });
       }
-    }
-  }, []);
+    });
+
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) {
+        navigate({ to: "/auth" });
+        return;
+      }
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", data.session.user.id)
+        .maybeSingle();
+      if (profile?.name) setUser((u) => ({ ...u, name: profile.name }));
+    });
+
+    return () => { sub.subscription.unsubscribe(); };
+  }, [navigate]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
-        .from("users")
+        .from("profiles")
         .select("id, name, email, created_at")
         .order("created_at", { ascending: false })
         .limit(50);
       if (cancelled) return;
-      if (!error && data) setSignups(data as SignupRow[]);
+      if (!error && data) setSignups(data as ProfileRow[]);
       setLoadingSignups(false);
     })();
     return () => { cancelled = true; };
@@ -86,8 +101,8 @@ function Dashboard() {
     { label: "Avg. time", value: "8m 24s", icon: Clock, change: "-1m" },
   ];
 
-  const handleLogout = () => {
-    if (typeof window !== "undefined") localStorage.removeItem("sv_user");
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     navigate({ to: "/" });
   };
 
