@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          company: string
           created_at: string
           email: string | null
           id: string
@@ -23,6 +24,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          company?: string
           created_at?: string
           email?: string | null
           id: string
@@ -30,6 +32,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          company?: string
           created_at?: string
           email?: string | null
           id?: string
