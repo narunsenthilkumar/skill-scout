@@ -8,7 +8,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { supabase } from "@/integrations/supabase/client";
 
-type ProfileRow = { id: string; name: string; email: string | null; created_at: string };
+type ProfileRow = { id: string; name: string; email: string | null; created_at: string; company?: string };
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -62,10 +62,15 @@ function Dashboard() {
       }
       const { data: profile } = await supabase
         .from("profiles")
-        .select("name")
+        .select("name, company")
         .eq("id", data.session.user.id)
         .maybeSingle();
-      if (profile?.name) setUser((u) => ({ ...u, name: profile.name }));
+      if (profile) {
+        setUser((u) => ({
+          name: profile.name || u.name,
+          company: profile.company || u.company,
+        }));
+      }
     });
 
     return () => { sub.subscription.unsubscribe(); };
@@ -134,13 +139,17 @@ function Dashboard() {
             </button>
           ))}
         </nav>
-        <div className="border-t border-sidebar-border p-4">
+        <div className="space-y-2 border-t border-sidebar-border p-4">
           <Link to="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 transition-smooth hover:bg-sidebar-accent/60 hover:text-sidebar-foreground">
             <Home className="h-4 w-4" /> Back to site
           </Link>
-          <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 transition-smooth hover:bg-sidebar-accent/60 hover:text-sidebar-foreground">
-            <LogOut className="h-4 w-4" /> Sign out
-          </button>
+          <Button
+            onClick={handleLogout}
+            variant="destructive"
+            className="w-full justify-start gap-2"
+          >
+            <LogOut className="h-4 w-4" /> Log out
+          </Button>
         </div>
       </aside>
 
