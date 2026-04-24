@@ -36,6 +36,7 @@ function AuthPage() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const name = (fd.get("name") as string).trim();
+    const company = (fd.get("company") as string).trim();
     const email = (fd.get("email") as string).trim().toLowerCase();
     const password = fd.get("password") as string;
 
@@ -50,7 +51,7 @@ function AuthPage() {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: { name },
+        data: { name, company },
       },
     });
     setLoading(false);
@@ -123,6 +124,10 @@ function AuthPage() {
               <div className="space-y-2">
                 <Label htmlFor="su-name">Full name</Label>
                 <Input id="su-name" name="name" required placeholder="Jane Doe" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="su-company">Company</Label>
+                <Input id="su-company" name="company" required placeholder="Acme Inc." />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="su-email">Email</Label>
